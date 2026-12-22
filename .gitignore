@@ -1,0 +1,17 @@
+data/
+runtime/
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.part
+*.download
+*.safetensors
+*.onnx
+*.bin
+.ruff_cache/
+.pytest_cache/
+models/diffusion/

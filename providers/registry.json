@@ -1,0 +1,16 @@
+{
+ "Ollama":["local","http://127.0.0.1:11434"],
+ "Studio":["local",""],
+ "Groq":["cloud","https://api.groq.com/openai/v1","GROQ_API_KEY"],
+ "OpenAI":["cloud","https://api.openai.com/v1","OPENAI_API_KEY"],
+ "Anthropic":["cloud","https://api.anthropic.com/v1","ANTHROPIC_API_KEY"],
+ "Google Gemini":["cloud","https://generativelanguage.googleapis.com/v1beta/openai","GEMINI_API_KEY"],
+ "xAI":["cloud","https://api.x.ai/v1","XAI_API_KEY"],
+ "Mistral":["cloud","https://api.mistral.ai/v1","MISTRAL_API_KEY"],
+ "Cohere":["cloud","https://api.cohere.ai/compatibility/v1","COHERE_API_KEY"],
+ "DeepSeek":["cloud","https://api.deepseek.com/v1","DEEPSEEK_API_KEY"],
+ "OpenRouter":["cloud","https://openrouter.ai/api/v1","OPENROUTER_API_KEY"],
+ "Hugging Face":["cloud","https://router.huggingface.co/v1","HF_TOKEN"],
+ "ElevenLabs":["cloud","https://api.elevenlabs.io/v1","ELEVENLABS_API_KEY"],
+ "Runway":["cloud","https://api.dev.runwayml.com/v1","RUNWAYML_API_SECRET"]
+}

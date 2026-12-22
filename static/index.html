@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PolyGen — Studio</title>
+<link rel="icon" href="/static/mark.svg"><link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/lucide.js"></script><script defer src="/static/marked.js"></script><script defer src="/static/purify.js"></script><script defer src="/static/main.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="/"><img src="/static/mark.svg" alt="">PolyGen</a>
+<nav><button data-page="Studio" class="active"><i data-lucide="panels-top-left"></i>Studio</button><button data-page="Compare"><i data-lucide="columns-3"></i>Compare</button><button data-page="History"><i data-lucide="history"></i>History</button></nav>
+<button id="providers"><span class="status"></span><span id="online">Providers</span><i data-lucide="sliders-horizontal"></i></button>
+</div></header>
+<main class="wrap">
+<section id="hero"><div class="eyebrow"><span></span><b id="kicker">Workspace / 01</b></div>
+<h1 id="headline">Model <em>Studio</em><span>.</span></h1>
+<p id="subtitle">One workspace for text, audio, image and video.</p>
+<a class="creator" href="https://github.com/Prabhas0x0" target="_blank" rel="noopener noreferrer">By <strong>Prabhas Chary</strong><i data-lucide="arrow-up-right"></i></a>
+</section>
+<div id="workspace">
+<div id="bar"><div id="modes"></div><button id="reset" aria-label="New session"><i data-lucide="plus"></i>New session</button></div>
+<section id="editor">
+<div id="voiceModes" hidden><button data-task="Text to speech"><i data-lucide="volume-2"></i>Text to speech</button><button data-task="Speech to text"><i data-lucide="mic"></i>Speech to text</button></div>
+<div id="pickers"></div>
+<div id="upload" hidden></div>
+<textarea id="prompt" aria-label="Prompt" maxlength="16000" placeholder="What would you like to create?"></textarea>
+<div id="fileInfo"></div>
+<div id="tools">
+<button id="summary" title="Summarise input"><i data-lucide="align-left"></i>Summarise</button>
+<label class="limit"><input type="number" title="25 to 500 words" min="25" max="500" value="100" aria-label="Summary word target" id="words"> words</label>
+<span class="spacer"></span><small id="shortcut">Ctrl ↵</small>
+<button id="run" class="primary">Generate <i data-lucide="arrow-up-right"></i></button>
+</div>
+</section>
+<div id="hint"></div>
+<section id="samples"></section>
+</div>
+<section id="results" aria-live="polite"></section>
+<section id="archive" hidden></section>
+</main>
+<footer class="wrap site-footer"><span>PolyGen · KLH AI Hackathon</span><a href="https://github.com/Prabhas0x0" target="_blank" rel="noopener noreferrer"><i data-lucide="github"></i>Prabhas Chary <i data-lucide="arrow-up-right"></i></a></footer>
+<dialog id="panel"><div class="row"><h2>Providers</h2><button id="close" aria-label="Close"><i data-lucide="x"></i></button></div>
+<p>Local engines run on this computer. Cloud connections are disabled by default.</p>
+<div id="listing"></div><div class="row"><label><input id="fallback" type="checkbox" checked> Local fallback</label><button id="refresh"><i data-lucide="refresh-cw"></i>Refresh</button></div></dialog>
+<div role="status" id="toast"></div>
+</body></html>

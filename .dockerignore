@@ -1,0 +1,27 @@
+# Only source, public artwork, licenses, and small model configuration enter the image.
+.git
+.github
+.gitignore
+.env
+.env.*
+data
+runtime
+.venv
+__pycache__
+**/__pycache__
+**/*.pyc
+.ruff_cache
+.pytest_cache
+**/*.log
+**/*.part
+**/*.download
+**/*.partial
+**/*.bin
+**/*.safetensors
+**/*.onnx
+**/*.pt
+**/*.pth
+**/*.gguf
+models/diffusion
+demo
+*.zip

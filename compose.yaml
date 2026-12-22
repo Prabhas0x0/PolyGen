@@ -1,0 +1,49 @@
+name: polygen
+services:
+  polygen:
+    image: ${POLYGEN_IMAGE:-polygen:latest}
+    build:
+      context: .
+    ports:
+      - "127.0.0.1:7860:7860"
+    environment:
+      POLYGEN_OLLAMA_URL: http://ollama:11434
+      POLYGEN_FETCH_MODELS: "1"
+      POLYGEN_FREE_ACCOUNTS: ""
+    volumes:
+      - ./models:/app/models
+      - studio-data:/app/data
+    depends_on:
+      models:
+        condition: service_completed_successfully
+    init: true
+  ollama:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_KEEP_ALIVE: "2m"
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  models:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        ollama pull gemma3:1b
+        ollama pull llama3.2:1b
+        ollama pull qwen3:4b
+    depends_on:
+      ollama:
+        condition: service_healthy
+volumes:
+  studio-data:
+  ollama-data:
