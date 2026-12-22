@@ -1,0 +1,82 @@
+name: Test and publish container
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  import_source:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.import.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import verified source snapshot
+        id: import
+        run: |
+          if [ -f PolyGen-Container.zip ]; then
+            echo '98bd3e8e9cef199de54e0af9327d88d0966818755db40160591c8858e102192f  PolyGen-Container.zip' | sha256sum -c -
+            python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          with ZipFile('PolyGen-Container.zip') as archive:
+              for info in archive.infolist():
+                  parts = PurePosixPath(info.filename).parts
+                  assert parts[0] == 'PolyGen' and '..' not in parts
+                  if info.is_dir() or parts[1] == '.github':
+                      continue
+                  target = Path(*parts[1:])
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(archive.read(info))
+          assert Path('app.py').is_file() and Path('Dockerfile').is_file()
+          PY
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git rm -- PolyGen-Container.zip
+            git add -A
+            git commit -m 'Import complete PolyGen source and Docker configuration'
+            git push origin HEAD:main
+          fi
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  container:
+    needs: import_source
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.import_source.outputs.revision }}
+      - name: Build CPU image
+        run: docker build -t polygen:ci .
+      - name: Run regression suite inside Linux
+        run: docker run --rm -e POLYGEN_FETCH_MODELS=0 polygen:ci python -m unittest -v test_polygen
+      - name: Verify offline start and synthesis
+        run: |
+          docker run --rm -d --name polygen-smoke -e POLYGEN_FETCH_MODELS=0 -p 127.0.0.1:7860:7860 polygen:ci
+          trap 'docker logs polygen-smoke || true; docker stop polygen-smoke || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:7860/health; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:7860/health
+          curl -fsS http://127.0.0.1:7860/ | grep -q 'Prabhas Chary'
+          docker exec polygen-smoke python -c 'from pathlib import Path; import media, wave; p=Path("/tmp/smoke.wav"); media.speak("PolyGen is ready.",p,"Quick English"); assert wave.open(str(p)).getnframes()>100'
+      - name: Publish OCI image to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          revision="$(git rev-parse HEAD)"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag polygen:ci "$image:latest"
+          docker tag polygen:ci "$image:$revision"
+          docker push "$image:latest"
+          docker push "$image:$revision"
+          docker logout ghcr.io
